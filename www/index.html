@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tic-Tac-Toe App</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+      body {
+        background: linear-gradient(135deg, #1e1e2f, #2a2a40);
+        color: #ffffff;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+      }
+      h1 {
+        margin-bottom: 10px;
+        font-size: 2.5rem;
+        letter-spacing: 2px;
+      }
+      #status {
+        font-size: 1.2rem;
+        margin-bottom: 20px;
+        color: #a0a0c0;
+      }
+      .board {
+        display: grid;
+        grid-template-columns: repeat(3, 100px);
+        grid-template-rows: repeat(3, 100px);
+        gap: 10px;
+        background: #3a3a5c;
+        padding: 10px;
+        border-radius: 12px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+      }
+      .cell {
+        background: #22223b;
+        border: none;
+        border-radius: 8px;
+        font-size: 3rem;
+        font-weight: bold;
+        color: #ffffff;
+        cursor: pointer;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        transition:
+          background 0.2s,
+          transform 0.1s;
+      }
+      .cell:hover {
+        background: #4a4a75;
+      }
+      .cell.x {
+        color: #ff6584;
+      }
+      .cell.o {
+        color: #33d1ff;
+      }
+      #reset-btn {
+        margin-top: 25px;
+        padding: 10px 25px;
+        font-size: 1rem;
+        font-weight: bold;
+        background-color: #6c5ce7;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+      #reset-btn:hover {
+        background-color: #5b4bc4;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>TIC-TAC-TOE</h1>
+    <div id="status">Player X's Turn</div>
+
+    <div class="board" id="board">
+      <button class="cell" data-index="0"></button>
+      <button class="cell" data-index="1"></button>
+      <button class="cell" data-index="2"></button>
+      <button class="cell" data-index="3"></button>
+      <button class="cell" data-index="4"></button>
+      <button class="cell" data-index="5"></button>
+      <button class="cell" data-index="6"></button>
+      <button class="cell" data-index="7"></button>
+      <button class="cell" data-index="8"></button>
+    </div>
+
+    <button id="reset-btn" onclick="resetGame()">Restart Game</button>
+
+    <script>
+      const cells = document.querySelectorAll(".cell");
+      const statusText = document.getElementById("status");
+      let board = ["", "", "", "", "", "", "", "", ""];
+      let currentPlayer = "X";
+      let isRunning = true;
+
+      const winConditions = [
+        [0, 1, 2],
+        [3, 4, 5],
+        [6, 7, 8], // Rows
+        [0, 3, 6],
+        [1, 4, 7],
+        [2, 5, 8], // Columns
+        [0, 4, 8],
+        [2, 4, 6], // Diagonals
+      ];
+
+      cells.forEach((cell) => cell.addEventListener("click", cellClicked));
+
+      function cellClicked() {
+        const index = this.getAttribute("data-index");
+
+        if (board[index] !== "" || !isRunning) {
+          return;
+        }
+
+        board[index] = currentPlayer;
+        this.textContent = currentPlayer;
+        this.classList.add(currentPlayer.toLowerCase());
+
+        checkWinner();
+      }
+
+      function checkWinner() {
+        let roundWon = false;
+
+        for (let i = 0; i < winConditions.length; i++) {
+          const [a, b, c] = winConditions[i];
+          if (board[a] === "" || board[b] === "" || board[c] === "") {
+            continue;
+          }
+          if (board[a] === board[b] && board[b] === board[c]) {
+            roundWon = true;
+            break;
+          }
+        }
+
+        if (roundWon) {
+          statusText.textContent = `Player ${currentPlayer} Wins! 🎉`;
+          isRunning = false;
+        } else if (!board.includes("")) {
+          statusText.textContent = `It's a Draw! 🤝`;
+          isRunning = false;
+        } else {
+          currentPlayer = currentPlayer === "X" ? "O" : "X";
+          statusText.textContent = `Player ${currentPlayer}'s Turn`;
+        }
+      }
+
+      function resetGame() {
+        board = ["", "", "", "", "", "", "", "", ""];
+        currentPlayer = "X";
+        isRunning = true;
+        statusText.textContent = `Player X's Turn`;
+        cells.forEach((cell) => {
+          cell.textContent = "";
+          cell.classList.remove("x", "o");
+        });
+      }
+    </script>
+  </body>
+</html>
